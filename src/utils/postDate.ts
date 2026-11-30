@@ -22,3 +22,10 @@ export const fromDateInputValue = (value: string): string | null => {
     const date = new Date(`${value}T12:00:00+09:00`);
     return Number.isNaN(date.getTime()) ? null : date.toISOString();
 };
+
+/** 달력 한 달치 칸. 앞의 빈 칸은 null, 이후는 1일부터 말일까지의 숫자. month 는 1~12. */
+export const buildMonthCells = (year: number, month: number): Array<number | null> => {
+    const leading = new Date(year, month - 1, 1).getDay();
+    const days = new Date(year, month, 0).getDate();
+    return [...Array<null>(leading).fill(null), ...Array.from({ length: days }, (_, index) => index + 1)];
+};

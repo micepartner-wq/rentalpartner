@@ -2,6 +2,7 @@
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { Container } from '../components/ui/Container';
+import { DatePicker } from '../components/ui/DatePicker';
 import ReviewPhotoEditor from '../components/review/ReviewPhotoEditor';
 import { addBoardPost, getBoardPostById, getBoardPosts, updateBoardPost } from '../src/api/cmsApi';
 import { getBoardCategories } from '../src/api/siteSettingsApi';
@@ -217,9 +218,9 @@ export const ReviewCreatePage: React.FC<ReviewCreatePageProps> = ({ editPostId }
 
               <div>
                 <label htmlFor="review-date" className="mb-2 block text-sm font-semibold text-slate-700">설치일 <span className="font-normal text-slate-400">(목록·상세에 표시되는 날짜)</span></label>
-                <input id="review-date" type="date" value={postDate} max={todayDateInputValue()}
-                  onChange={e => { setPostDate(e.target.value); setPostDateEdited(true); }}
-                  className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-slate-900 sm:w-56" />
+                <DatePicker id="review-date" value={postDate} max={todayDateInputValue()}
+                  onChange={next => { setPostDate(next); setPostDateEdited(true); }}
+                  className="sm:w-60" />
                 <p className="mt-1 text-xs text-slate-400">실제 설치한 날로 바꿀 수 있어요. 바꾸지 않으면 {isEditMode ? '기존 날짜가 유지돼요.' : '등록한 날로 표시돼요.'}</p>
               </div>
 
