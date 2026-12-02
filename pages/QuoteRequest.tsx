@@ -12,6 +12,8 @@ import { QuoteCartItem, getQuoteCartItems, removeQuoteCartItem, setQuoteCartItem
 import { usePriceDisplay } from "../src/context/PriceDisplayContext";
 import { getPublicPriceClassName, getPublicPriceText, INQUIRY_PRICE_TEXT_CLASS } from "../src/utils/priceDisplay";
 import { buildBookingRequestNote } from "../src/utils/bookingRequestDetails";
+import { getCategories } from "../src/api/categoryApi";
+import { buildQuickCategoryOptions, buildQuickExtraRequest, buildQuickItemName } from "../src/utils/quickQuote";
 
 const SITE_TYPE_OPTIONS = [
   "사무실",
@@ -77,6 +79,8 @@ export const QuoteRequestPage: React.FC = () => {
   const [elevatorType, setElevatorType] = useState<(typeof ELEVATOR_OPTIONS)[number]["value"]>("unknown");
   const [requestNote, setRequestNote] = useState("");
   const [quickNeeds, setQuickNeeds] = useState("");
+  const [categoryOptions, setCategoryOptions] = useState(() => buildQuickCategoryOptions([]));
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [cartLoaded, setCartLoaded] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [completed, setCompleted] = useState(false);
@@ -89,6 +93,20 @@ export const QuoteRequestPage: React.FC = () => {
     setItems(cartItems.filter((item) => item.selected));
     setCartLoaded(true);
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    // 분류를 못 불러와도 "기타"를 골라 접수할 수 있다.
+    getCategories()
+      .then((categories) => { if (!cancelled) setCategoryOptions(buildQuickCategoryOptions(categories)); })
+      .catch((error) => console.error("Failed to load categories for quick quote", error));
+    return () => { cancelled = true; };
+  }, []);
+
+  // 고른 순서가 아니라 화면에 보이는 순서로 정리한다.
+  const orderedCategories = categoryOptions.map((option) => option.name).filter((name) => selectedCategories.includes(name));
+  const toggleCategory = (name: string) =>
+    setSelectedCategories((prev) => (prev.includes(name) ? prev.filter((item) => item !== name) : [...prev, name]));
 
   useEffect(() => {
     if (userProfile?.name) {
@@ -127,8 +145,8 @@ export const QuoteRequestPage: React.FC = () => {
     if (isSubmitting) return;
     setHasAttemptedSubmit(true);
 
-    if (quickMode && !quickNeeds.trim()) {
-      alert("필요한 장비와 수량을 입력해 주세요.");
+    if (quickMode && orderedCategories.length === 0) {
+      alert("필요한 품목을 하나 이상 선택해 주세요.");
       return;
     }
     if (
@@ -169,7 +187,7 @@ export const QuoteRequestPage: React.FC = () => {
         basic_components: [],
         quote_items: quickMode ? [{
           product_id: quickProductId!,
-          product_name: "빠른 견적 문의 (상품 미지정)",
+          product_name: buildQuickItemName(orderedCategories),
           product_quantity: 1,
           unit_price: 0,
           total_price: 0,
@@ -200,7 +218,7 @@ export const QuoteRequestPage: React.FC = () => {
             referralSource: referralSource === "기타" ? `기타 - ${referralEtc.trim()}` : referralSource,
           },
           extraRequest: quickMode
-            ? `[필요한 장비·수량]\n${quickNeeds.trim()}${requestNote.trim() ? `\n\n${requestNote.trim()}` : ""}`
+            ? buildQuickExtraRequest(orderedCategories, quickNeeds, requestNote)
             : requestNote,
         }),
       });
@@ -288,23 +306,50 @@ export const QuoteRequestPage: React.FC = () => {
             <h1 className="flex items-center gap-2 text-2xl font-semibold text-slate-900">
               <FileText size={24} /> {quickMode ? "빠른 견적 문의" : "견적 요청 정보 입력"}
             </h1>
-            {quickMode && <p className="mt-2 text-sm text-slate-500">상품을 고르지 않아도 괜찮아요. 필요한 장비와 수량을 적어 주시면 담당자가 확인해서 안내드립니다.</p>}
+            {quickMode && <p className="mt-2 text-sm text-slate-500">상품을 고르지 않아도 괜찮아요. 필요한 품목만 선택해 주시면 담당자가 확인해서 안내드립니다.</p>}
           </div>
 
           {(
             <div className="contents">
               {quickMode ? (
               <section className="h-fit rounded-2xl border border-slate-200 bg-white p-5 lg:col-start-1 lg:row-start-2 lg:self-start">
-                <h2 className="mb-1 text-lg font-semibold text-slate-900">필요한 장비와 수량 <span className="text-red-500">*</span></h2>
-                <p className="mb-3 text-xs text-slate-500">종류, 수량, 사용 목적을 자유롭게 적어 주세요. 정확하지 않아도 됩니다.</p>
-                <textarea
-                  value={quickNeeds}
-                  onChange={(e) => setQuickNeeds(e.target.value)}
-                  rows={12}
-                  placeholder={"예)\n노트북 20대, 모니터 20대\n책상/의자 20세트, A3 복합기 1대\n3일간 행사장 설치, 철거 포함"}
-                  className={`w-full rounded-lg border px-3 py-2 text-sm leading-6 ${getErrorClass(quickNeeds)}`}
-                />
-                {hasAttemptedSubmit && !quickNeeds.trim() && <p className="mt-1 text-xs text-red-500">필요한 장비와 수량을 입력해주세요.</p>}
+                <fieldset>
+                  <legend className="text-lg font-semibold text-slate-900">어떤 품목이 필요하세요? <span className="text-red-500">*</span></legend>
+                  <p className="mt-1 text-xs text-slate-500">여러 개 선택할 수 있어요.</p>
+                  <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-2">
+                    {categoryOptions.map((option) => {
+                      const checked = selectedCategories.includes(option.name);
+                      const tone = checked
+                        ? "border-[#001E45] bg-[#001E45] text-white"
+                        : hasAttemptedSubmit && selectedCategories.length === 0
+                          ? "border-red-300 bg-red-50 text-slate-800"
+                          : "border-slate-200 bg-white text-slate-800 hover:border-slate-400";
+                      return (
+                        <label key={option.name} className={`relative flex min-h-[76px] cursor-pointer flex-col justify-center rounded-xl border px-3 py-3 transition-colors focus-within:ring-2 focus-within:ring-[#001E45]/40 ${tone}`}>
+                          <input type="checkbox" checked={checked} onChange={() => toggleCategory(option.name)} className="sr-only" />
+                          <span className="flex items-center justify-between gap-2">
+                            <span className="break-keep text-sm font-semibold">{option.name}</span>
+                            {checked ? <CheckCircle size={16} className="shrink-0" aria-hidden="true" /> : null}
+                          </span>
+                          {option.hint ? <span className={`mt-1 break-keep text-[11px] leading-4 ${checked ? "text-white/70" : "text-slate-400"}`}>{option.hint}</span> : null}
+                        </label>
+                      );
+                    })}
+                  </div>
+                  {hasAttemptedSubmit && selectedCategories.length === 0 && <p className="mt-1 text-xs text-red-500">필요한 품목을 선택해주세요.</p>}
+                </fieldset>
+
+                <label className="mt-6 block">
+                  <span className="text-sm font-semibold text-slate-900">필요한 장비와 수량 <span className="font-normal text-slate-400">(선택)</span></span>
+                  <span className="mt-1 block text-xs text-slate-500">아시는 만큼만 적어 주세요. 비워 두셔도 됩니다.</span>
+                  <textarea
+                    value={quickNeeds}
+                    onChange={(e) => setQuickNeeds(e.target.value)}
+                    rows={7}
+                    placeholder={"예)\n노트북 20대, 모니터 20대\n책상/의자 20세트, A3 복합기 1대\n3일간 행사장 설치, 철거 포함"}
+                    className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm leading-6"
+                  />
+                </label>
                 <p className="mt-4 text-xs text-slate-500">상품을 직접 고르고 싶다면 <Link to="/products" className="font-semibold text-[#001E45] underline">상품 둘러보기</Link>에서 담아 견적을 요청할 수도 있어요.</p>
               </section>
               ) : (
