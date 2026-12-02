@@ -13,7 +13,7 @@ import { usePriceDisplay } from "../src/context/PriceDisplayContext";
 import { getPublicPriceClassName, getPublicPriceText, INQUIRY_PRICE_TEXT_CLASS } from "../src/utils/priceDisplay";
 import { buildBookingRequestNote } from "../src/utils/bookingRequestDetails";
 import { getCategories } from "../src/api/categoryApi";
-import { buildQuickCategoryOptions, buildQuickExtraRequest, buildQuickItemName } from "../src/utils/quickQuote";
+import { QUICK_QUOTE_ETC, buildQuickCategoryOptions, buildQuickExtraRequest, buildQuickItemName } from "../src/utils/quickQuote";
 
 const SITE_TYPE_OPTIONS = [
   "사무실",
@@ -105,6 +105,8 @@ export const QuoteRequestPage: React.FC = () => {
 
   // 고른 순서가 아니라 화면에 보이는 순서로 정리한다.
   const orderedCategories = categoryOptions.map((option) => option.name).filter((name) => selectedCategories.includes(name));
+  // 직접 입력 칸은 "기타"를 골랐을 때만 보이고, 보일 때만 접수에 담는다.
+  const etcSelected = selectedCategories.includes(QUICK_QUOTE_ETC);
   const toggleCategory = (name: string) =>
     setSelectedCategories((prev) => (prev.includes(name) ? prev.filter((item) => item !== name) : [...prev, name]));
 
@@ -218,7 +220,7 @@ export const QuoteRequestPage: React.FC = () => {
             referralSource: referralSource === "기타" ? `기타 - ${referralEtc.trim()}` : referralSource,
           },
           extraRequest: quickMode
-            ? buildQuickExtraRequest(orderedCategories, quickNeeds, requestNote)
+            ? buildQuickExtraRequest(orderedCategories, etcSelected ? quickNeeds : "", requestNote)
             : requestNote,
         }),
       });
@@ -339,6 +341,7 @@ export const QuoteRequestPage: React.FC = () => {
                   {hasAttemptedSubmit && selectedCategories.length === 0 && <p className="mt-1 text-xs text-red-500">필요한 품목을 선택해주세요.</p>}
                 </fieldset>
 
+                {etcSelected && (
                 <label className="mt-6 block">
                   <span className="text-sm font-semibold text-slate-900">필요한 장비와 수량 <span className="font-normal text-slate-400">(선택)</span></span>
                   <span className="mt-1 block text-xs text-slate-500">아시는 만큼만 적어 주세요. 비워 두셔도 됩니다.</span>
@@ -350,6 +353,7 @@ export const QuoteRequestPage: React.FC = () => {
                     className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm leading-6"
                   />
                 </label>
+                )}
                 <p className="mt-4 text-xs text-slate-500">상품을 직접 고르고 싶다면 <Link to="/products" className="font-semibold text-[#001E45] underline">상품 둘러보기</Link>에서 담아 견적을 요청할 수도 있어요.</p>
               </section>
               ) : (

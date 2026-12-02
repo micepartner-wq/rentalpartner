@@ -1,4 +1,4 @@
-export const QUICK_QUOTE_ETC = '기타 / 잘 모르겠어요';
+export const QUICK_QUOTE_ETC = '기타';
 
 const BASE_ITEM_NAME = '빠른 견적 문의';
 
@@ -15,7 +15,7 @@ export interface QuickCategoryOption {
     hint: string;
 }
 
-/** 대분류를 표시 순서대로 선택지로 만들고, 마지막에 "기타 / 잘 모르겠어요"를 붙인다. */
+/** 대분류를 표시 순서대로 선택지로 만들고, 마지막에 "기타"를 붙인다. */
 export const buildQuickCategoryOptions = (categories: QuickCategorySource[]): QuickCategoryOption[] => {
     const byOrder = (a: QuickCategorySource, b: QuickCategorySource) => a.display_order - b.display_order;
     const roots = categories.filter(category => !category.parent_id && category.name.trim()).sort(byOrder);
@@ -27,7 +27,7 @@ export const buildQuickCategoryOptions = (categories: QuickCategorySource[]): Qu
                     .slice(0, 3).map(category => category.name.trim()).join(', ')
                 : '',
         })),
-        { name: QUICK_QUOTE_ETC, hint: '상담하면서 정할게요' },
+        { name: QUICK_QUOTE_ETC, hint: '직접 입력' },
     ];
 };
 
