@@ -50,6 +50,8 @@ export const isBookingCancellable = (status: BookingStatus): boolean =>
     status === 'pending' || status === 'quote_sent';
 
 export interface QuoteRequestItem {
+    /** 빠른 견적에서 "기타"를 골라 직접 적은 장비·수량. */
+    custom_request?: string;
     product_id: string;
     product_name: string;
     product_image_url?: string;

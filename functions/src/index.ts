@@ -81,6 +81,7 @@ interface BookingOption {
 }
 
 interface QuoteRequestItem {
+  custom_request?: string | null;
   product_id: string;
   product_name: string;
   product_image_url?: string;
@@ -769,10 +770,20 @@ const buildOptionTextLines = (selectedOptions?: BookingOption[] | null) => {
   });
 };
 
+// 빠른 견적에서 직접 적은 내용이 있으면 상품 카드의 옵션 자리에 그 글을 보여 준다.
+const getItemDetail = (item: QuoteRequestItem) => {
+  const customRequest =
+    typeof item.custom_request === "string" ? item.custom_request.trim() : "";
+
+  return customRequest
+    ? { label: "직접 입력 내용", lines: [customRequest] }
+    : { label: "선택 옵션", lines: buildOptionTextLines(item.selected_options) };
+};
+
 const renderQuoteItemsHtml = (items: QuoteRequestItem[]) =>
   items
     .map((item) => {
-      const optionLines = buildOptionTextLines(item.selected_options);
+      const detail = getItemDetail(item);
       return `
         <div style="padding: 16px 18px; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 12px;">
           <div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start;">
@@ -782,8 +793,8 @@ const renderQuoteItemsHtml = (items: QuoteRequestItem[]) =>
             </div>
           </div>
           <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #f1f5f9;">
-            <div style="font-size: 12px; font-weight: 700; color: #64748b; margin-bottom: 6px;">선택 옵션</div>
-            <div style="font-size: 13px; line-height: 1.7; color: #334155; white-space: pre-line;">${escapeHtml(optionLines.join("\n"))}</div>
+            <div style="font-size: 12px; font-weight: 700; color: #64748b; margin-bottom: 6px;">${detail.label}</div>
+            <div style="font-size: 13px; line-height: 1.7; color: #334155; white-space: pre-line; word-break: break-word;">${escapeHtml(detail.lines.join("\n"))}</div>
           </div>
         </div>
       `;
@@ -826,9 +837,9 @@ const buildQuoteRequestEmailContent = (
   const quoteItemTextBlocks = quoteItems.map((item, index) => {
     const title = `${index + 1}. ${item.product_name || item.product_id || "상품"}`;
     const quantityLine = `수량: ${item.product_quantity || 0}개`;
-    const optionLines = buildOptionTextLines(item.selected_options);
+    const detail = getItemDetail(item);
 
-    return [title, quantityLine, "선택 옵션:", ...optionLines].join("\n");
+    return [title, quantityLine, `${detail.label}:`, ...detail.lines].join("\n");
   });
 
   const text = [

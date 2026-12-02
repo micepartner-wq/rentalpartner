@@ -181,6 +181,9 @@ export const MyPage: React.FC = () => {
                                   <p className="text-xs text-gray-500">
                                     수량 {item.product_quantity}개 · 옵션 {item.selected_options?.length || 0}개
                                   </p>
+                                  {item.custom_request ? (
+                                    <p className="mt-1 whitespace-pre-line break-words text-xs text-gray-600">{item.custom_request}</p>
+                                  ) : null}
                                 </div>
                               </div>
                               <div className={getPublicPriceClassName({

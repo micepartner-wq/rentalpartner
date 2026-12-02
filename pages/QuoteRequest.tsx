@@ -13,7 +13,7 @@ import { usePriceDisplay } from "../src/context/PriceDisplayContext";
 import { getPublicPriceClassName, getPublicPriceText, INQUIRY_PRICE_TEXT_CLASS } from "../src/utils/priceDisplay";
 import { buildBookingRequestNote } from "../src/utils/bookingRequestDetails";
 import { getCategories } from "../src/api/categoryApi";
-import { QUICK_QUOTE_ETC, buildQuickCategoryOptions, buildQuickExtraRequest, buildQuickItemName } from "../src/utils/quickQuote";
+import { QUICK_QUOTE_ETC, buildQuickCategoryOptions, buildQuickItemName } from "../src/utils/quickQuote";
 
 const SITE_TYPE_OPTIONS = [
   "사무실",
@@ -190,6 +190,7 @@ export const QuoteRequestPage: React.FC = () => {
         quote_items: quickMode ? [{
           product_id: quickProductId!,
           product_name: buildQuickItemName(orderedCategories),
+          ...(etcSelected && quickNeeds.trim() ? { custom_request: quickNeeds.trim() } : {}),
           product_quantity: 1,
           unit_price: 0,
           total_price: 0,
@@ -219,9 +220,7 @@ export const QuoteRequestPage: React.FC = () => {
             elevatorLabel,
             referralSource: referralSource === "기타" ? `기타 - ${referralEtc.trim()}` : referralSource,
           },
-          extraRequest: quickMode
-            ? buildQuickExtraRequest(orderedCategories, etcSelected ? quickNeeds : "", requestNote)
-            : requestNote,
+          extraRequest: requestNote,
         }),
       });
 

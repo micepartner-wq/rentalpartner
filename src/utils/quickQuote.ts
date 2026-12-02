@@ -34,11 +34,3 @@ export const buildQuickCategoryOptions = (categories: QuickCategorySource[]): Qu
 /** 견적의 상품명. 메일 제목·상품명과 관리자 목록에 그대로 보인다. */
 export const buildQuickItemName = (selected: string[]): string =>
     selected.length > 0 ? `${BASE_ITEM_NAME} (${selected.join(', ')})` : `${BASE_ITEM_NAME} (상품 미지정)`;
-
-/** 메일·관리자의 "추가 요청사항"에 들어갈 글. 비어 있는 항목은 넣지 않는다. */
-export const buildQuickExtraRequest = (selected: string[], needs: string, note: string): string =>
-    [
-        selected.length > 0 ? `■ 필요 품목: ${selected.join(', ')}` : '',
-        needs.trim() ? `■ 필요한 장비·수량\n${needs.trim()}` : '',
-        note.trim(),
-    ].filter(Boolean).join('\n\n');

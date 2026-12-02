@@ -174,6 +174,12 @@ export const BookingList = () => {
                   <div className="text-xs text-slate-500">
                     수량 {item.product_quantity}개 · 옵션 {item.selected_options?.length || 0}개 · 기본 구성 {item.basic_components?.length || 0}개
                   </div>
+                  {item.custom_request ? (
+                    <div className="mt-2 whitespace-pre-line break-words text-sm text-slate-700">
+                      <span className="block text-xs font-semibold text-slate-400">직접 입력 내용</span>
+                      {item.custom_request}
+                    </div>
+                  ) : null}
                 </div>
               </div>
               <div className="shrink-0 text-right text-sm font-semibold text-[#001E45]">
