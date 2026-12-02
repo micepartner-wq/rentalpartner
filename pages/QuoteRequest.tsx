@@ -344,7 +344,6 @@ export const QuoteRequestPage: React.FC = () => {
                 {etcSelected && (
                 <label className="mt-6 block">
                   <span className="text-sm font-semibold text-slate-900">필요한 장비와 수량 <span className="font-normal text-slate-400">(선택)</span></span>
-                  <span className="mt-1 block text-xs text-slate-500">아시는 만큼만 적어 주세요. 비워 두셔도 됩니다.</span>
                   <textarea
                     value={quickNeeds}
                     onChange={(e) => setQuickNeeds(e.target.value)}
