@@ -25,6 +25,7 @@ import { ProductCard } from "../components/products/ProductCard";
 import { CategoryTiles } from "../components/products/CategoryTiles";
 import { ProductsQuoteBanner, ProductsTrustBar, ProductsTrustRail } from "../components/products/ProductsTrust";
 import { buildBreadcrumbJsonLd, toJsonLd } from "../src/utils/seo";
+import { matchesProductSearch } from "../src/utils/productSearch";
 
 const ALL_LABEL = "전체";
 const SITE_URL = "https://rentalpartner.kr";
@@ -52,6 +53,11 @@ export const ProductListPage: React.FC = () => {
   useEffect(() => {
     setCurrentPage(1);
   }, [categorySlug, subcategorySlug, legacyCategory, sectionId, sortBy, searchInCat]);
+
+  // 다른 카테고리로 옮기면 이전 검색어를 비운다.
+  useEffect(() => {
+    setSearchInCat('');
+  }, [categorySlug, subcategorySlug, legacyCategory, sectionId]);
 
   const products = useMemo(() => {
     if (!data?.productData) return [];
@@ -267,8 +273,7 @@ export const ProductListPage: React.FC = () => {
     let result = [...filteredProducts];
     
     if (searchInCat.trim()) {
-      const q = searchInCat.toLowerCase();
-      result = result.filter(p => p.name.toLowerCase().includes(q) || p.short_description?.toLowerCase().includes(q));
+      result = result.filter(p => matchesProductSearch(p, searchInCat));
     }
 
     // 가구는 새로 등록한 모델을 먼저 보여주기 위해 가나다순 대신 최근 등록순으로 둔다.
@@ -535,11 +540,11 @@ export const ProductListPage: React.FC = () => {
           <div className="flex justify-center py-20">
             <Loader2 className="animate-spin text-[#001E45]" size={40} />
           </div>
-        ) : sortedProducts.length === 0 ? (
+        ) : filteredProducts.length === 0 ? (
           <div className="py-20 text-center text-gray-500">
             등록된 상품이 없습니다.{" "}
-            <Link to="/admin/products" className="text-[#001E45] underline">
-              Admin에서 상품 추가
+            <Link to="/quote-request" className="text-[#001E45] underline">
+              빠른 견적 문의하기
             </Link>
           </div>
         ) : (
@@ -547,7 +552,7 @@ export const ProductListPage: React.FC = () => {
             <div ref={listTopRef} className="scroll-mt-24 flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4 border-b border-gray-100 pb-4 pt-6 md:pt-8">
               <div className="text-sm text-gray-500">
                 총 <span className="font-semibold text-[#001E45]">{sortedProducts.length}</span>개의 상품
-                <span className="ml-2 text-xs text-slate-400">{pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, sortedProducts.length)}개 표시</span>
+                {sortedProducts.length > 0 && <span className="ml-2 text-xs text-slate-400">{pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, sortedProducts.length)}개 표시</span>}
               </div>
               <div className="flex w-full md:w-auto items-center gap-3">
                 <input
@@ -569,6 +574,14 @@ export const ProductListPage: React.FC = () => {
                 </select>
               </div>
             </div>
+            {sortedProducts.length === 0 && (
+              <div role="status" className="py-16 text-center text-gray-500">
+                <p>'{searchInCat.trim()}' 검색 결과가 없습니다.</p>
+                <button type="button" onClick={() => setSearchInCat('')} className="mt-3 rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-[#001E45] hover:bg-slate-50">
+                  검색어 지우기
+                </button>
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
               {sortedProducts.slice(pageStart, pageStart + PAGE_SIZE).map((product) => {
                 const root = product.id ? productRootById.get(product.id) : undefined;

@@ -20,20 +20,22 @@ const MIN_FILL_RATIO = 0.85;
 
 /** 이미지 배경을 분석해 사진이면 꽉 채우고, 제품컷이면 기존처럼 전체를 보여 준다. 분석이 끝나기 전에는 숨겨 모양이 바뀌는 깜빡임을 막는다. */
 const SlideImage: FC<{ src: string; alt: string; eager?: boolean; draggable?: boolean }> = ({ src, alt, eager, draggable }) => {
-  const [fill, setFill] = useState(false);
-  const [ready, setReady] = useState(false);
-  useEffect(() => { setFill(false); setReady(false); }, [src]);
+  // "어느 주소의 이미지가 준비됐는지"를 기억한다. 주소가 바뀔 때 effect 로 초기화하면, 캐시된 이미지는
+  // 로드가 effect 보다 먼저 끝나 준비 상태가 다시 지워지고 이미지가 계속 투명하게 남는다.
+  const [loaded, setLoaded] = useState<{ src: string; fill: boolean } | null>(null);
+  const ready = loaded?.src === src;
+  const fill = ready && loaded.fill;
   return (
-    <img src={src} alt={alt} draggable={draggable} loading={eager ? undefined : "lazy"}
+    <img key={src} src={src} alt={alt} draggable={draggable} loading={eager ? undefined : "lazy"}
       onLoad={event => {
         const { naturalWidth, naturalHeight } = event.currentTarget;
         const ratio = naturalWidth && naturalHeight ? naturalWidth / naturalHeight : 1;
         const timeout = new Promise<null>(resolve => window.setTimeout(() => resolve(null), ANALYZE_TIMEOUT_MS));
         Promise.race([detectPhotoBackground(src), timeout])
-          .then(isPhoto => { if (isPhoto && ratio >= MIN_FILL_RATIO) setFill(true); })
-          .finally(() => setReady(true));
+          .catch(() => null)
+          .then(isPhoto => setLoaded({ src, fill: Boolean(isPhoto) && ratio >= MIN_FILL_RATIO }));
       }}
-      onError={() => setReady(true)}
+      onError={() => setLoaded({ src, fill: false })}
       className={(fill ? PHOTO_CLASS : IMG_CLASS) + " transition-opacity duration-300 " + (ready ? "opacity-100" : "opacity-0")} />
   );
 };
