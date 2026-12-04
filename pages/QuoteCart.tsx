@@ -181,7 +181,7 @@ export const QuoteCartPage: React.FC = () => {
     <>
       <div className="min-h-screen bg-gray-50 py-12 print:hidden">
       <Helmet>
-        <title>장바구니 | 렌탈파트너</title>
+        <title>장바구니 | 렌탈어때</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <Container>
@@ -486,7 +486,7 @@ export const QuoteCartPage: React.FC = () => {
         
         {/* Title */}
         <div className="flex justify-between items-end border-b-2 border-black pb-3 mb-6">
-          <h1 className="text-3xl font-black tracking-widest text-center flex-1 ml-40">가 견 적 서</h1>
+          <h2 className="text-3xl font-black tracking-widest text-center flex-1 ml-40">가 견 적 서</h2>
           <div className="text-right w-56 font-bold text-[#001E45]">
             <div className="text-[10px] tracking-tight mb-0.5 text-gray-500">종합가구·기기 판매 & 렌탈 브랜드</div>
             <div className="text-2xl tracking-tighter flex items-center justify-end gap-1.5">
@@ -516,7 +516,7 @@ export const QuoteCartPage: React.FC = () => {
             </tr>
             <tr>
               <th className="border border-black bg-[#E6EEF9] py-2 font-bold">소 재 지</th>
-              <td colSpan={3} className="border border-black py-2 text-left px-3 text-[10px]">대전광역시 대덕구 대화로106번길 66 펜타플렉스 705호</td>
+              <td colSpan={3} className="border border-black py-2 text-left px-3 text-[10px]">대전광역시 중구 중촌동 429-25</td>
               <th className="border border-black bg-[#E6EEF9] py-2 font-bold">홈페이지</th>
               <td className="border border-black py-2 text-[11px]">humanpartner.kr</td>
             </tr>

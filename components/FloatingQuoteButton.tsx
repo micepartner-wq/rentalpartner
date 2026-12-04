@@ -98,7 +98,7 @@ export const FloatingQuoteButton: React.FC = () => {
 
           {/* 2. 카카오톡 상담 버튼 */}
           <a
-            href="http://pf.kakao.com/_iRxghX/chat"
+            href="https://pf.kakao.com/_iRxghX/chat"
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setIsOpen(false)}

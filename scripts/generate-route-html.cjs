@@ -15,18 +15,18 @@ const distDir = path.join(__dirname, '..', 'dist');
 const baseHtmlPath = path.join(distDir, 'index.html');
 
 const BOARD_META = {
-  notice: { title: '공지사항', route: '/notice', description: '렌탈어때 공지사항 페이지입니다.' },
-  event: { title: '이벤트', route: '/event', description: '렌탈어때 이벤트 페이지입니다.' },
-  review: { title: '설치후기', route: '/review', description: '렌탈어때 설치후기 페이지입니다.' },
+  notice: { title: '공지사항', route: '/notice', description: '렌탈어때 서비스 이용 안내와 운영 소식 등 최신 공지사항을 확인하세요.' },
+  event: { title: '이벤트', route: '/event', description: '렌탈어때에서 진행 중인 렌탈 이벤트와 프로모션 소식을 확인하세요.' },
+  review: { title: '설치후기', route: '/review', description: '사무실·행사장·교육장 등 렌탈어때의 실제 설치 현장 사례와 후기를 확인하세요.' },
 };
 
 const STATIC_ROUTES = [
-  ['/', '렌탈어때 | 기업 맞춤 종합 렌탈', '기업 행사, 관공서 비품은 렌탈어때! 사무기기부터 대형 MICE 장비까지 맞춤 견적과 대량 납품을 지원하는 종합 렌탈 파트너입니다.', 'daily', '1.0'],
+  ['/', '렌탈어때 | 기업 맞춤 종합 렌탈', '노트북·복합기·사무용가구·안마의자까지 소량부터 100대 이상 대량 납품 가능! 임시사무실 패키지 및 장애인기업·MICE 우수기업 인증 렌탈어때에서 맞춤 견적을 받아보세요.', 'daily', '1.0'],
   ['/products', '상품목록 | 렌탈어때', '복합기, 노트북, 데스크탑 등 렌탈어때의 사무기기 렌탈 상품을 확인해보세요.', 'daily', '0.8'],
   ['/cs', '고객센터 | 렌탈어때', '렌탈어때 고객센터입니다. 자주 묻는 질문부터 실시간 상담까지 도와드립니다.', 'monthly', '0.6'],
-  ['/notice', '공지사항 - 렌탈어때', '렌탈어때 공지사항 페이지입니다.', 'daily', '0.7'],
-  ['/event', '이벤트 - 렌탈어때', '렌탈어때 이벤트 페이지입니다.', 'daily', '0.7'],
-  ['/review', '설치후기 - 렌탈어때', '렌탈어때 설치후기 페이지입니다.', 'weekly', '0.7'],
+  ['/notice', '공지사항 - 렌탈어때', '렌탈어때 서비스 이용 안내와 운영 소식 등 최신 공지사항을 확인하세요.', 'daily', '0.7'],
+  ['/event', '이벤트 - 렌탈어때', '렌탈어때에서 진행 중인 렌탈 이벤트와 프로모션 소식을 확인하세요.', 'daily', '0.7'],
+  ['/review', '설치후기 - 렌탈어때', '사무실·행사장·교육장 등 렌탈어때의 실제 설치 현장 사례와 후기를 확인하세요.', 'weekly', '0.7'],
   ['/terms', '서비스 이용약관 | 렌탈어때', '렌탈어때 서비스 이용약관입니다. 회원가입, 견적 요청, 계약 및 정산, 취소 및 환불 관련 기준을 안내합니다.', 'monthly', '0.4'],
   ['/privacy', '개인정보처리방침 | 렌탈어때', '렌탈어때 개인정보처리방침입니다. 수집 항목, 이용 목적, 보유 기간, 이용자 권리와 보호조치를 안내합니다.', 'monthly', '0.4'],
   ['/login', '로그인 | 렌탈어때', '렌탈어때 로그인 페이지입니다.', '', '', 'noindex, nofollow'],
@@ -67,19 +67,29 @@ const DEFAULT_CATEGORY_SLUGS = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'src', 'utils', 'categorySlugMap.json'), 'utf8'),
 );
 const createCategorySlug = (name) => {
-  const normalized = String(name || '').replace(/s+/g, ' ').trim();
+  const normalized = String(name || '').replace(/\s+/g, ' ').trim();
   if (!normalized) return '';
   if (DEFAULT_CATEGORY_SLUGS[normalized]) return DEFAULT_CATEGORY_SLUGS[normalized];
   return normalized
     .toLowerCase()
     .normalize('NFKC')
-    .replace(/[/]/g, ' ')
-    .replace(/[^p{Letter}p{Number}s-]/gu, '')
-    .replace(/s+/g, '-')
+    .replace(/[\/]/g, ' ')
+    .replace(/[^\p{Letter}\p{Number}\s-]/gu, '')
+    .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
 };
 const getCategorySlug = (category) => String(category.slug || '').trim() || createCategorySlug(category.name);
+// 화면과 같은 상품 설명 규칙을 쓰도록 TS 원본을 그대로 읽는다.
+const loadTsModule = (relativePath) => {
+  const ts = require('typescript');
+  const source = fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8');
+  const output = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const mod = { exports: {} };
+  new Function('module', 'exports', output)(mod, mod.exports);
+  return mod.exports;
+};
+const { buildProductSummary, getProductSpecSections, toPlainText } = loadTsModule('src/utils/productSeo.ts');
 const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 const absUrl = (value) => {
   if (!value) return DEFAULT_IMAGE;
@@ -149,7 +159,7 @@ function setRobots(html, robots) {
 }
 
 const renderStructuredData = (schemas = []) =>
-  schemas.map((schema) => `    <script type="application/ld+json">${jsonLd(schema)}</script>`).join('\n');
+  schemas.map((schema) => `    <script type="application/ld+json" data-static-seo="true">${jsonLd(schema)}</script>`).join('\n');
 
 const normalizePriceDisplayMode = (value) => value === 'inquiry' ? 'inquiry' : DEFAULT_PRICE_DISPLAY_MODE;
 
@@ -222,9 +232,7 @@ const isBasicProduct = (product) =>
     !String(product.category || '').includes('장소') &&
     !String(product.category || '').includes('음식'));
 
-const productSeoDescription = (product) =>
-  seoDescription(product.short_description, product.description) ||
-  `${product.name} 렌탈 서비스입니다. 렌탈어때에서 합리적인 조건으로 상담받아보세요.`;
+const productSeoDescription = (product) => buildProductSummary(product);
 
 // 본문이 이미지뿐인 글(설치후기 등)은 요약 → 본문 텍스트 순으로 쓰고, 둘 다 없으면 제목을 넣어 글마다 다른 설명문이 되게 한다.
 const postSeoDescription = (post, sectionTitle) =>
@@ -396,6 +404,12 @@ function boardListBody(boardType, posts) {
 }
 
 function productBody(product, priceDisplayMode) {
+  const detailText = toPlainText(product.description);
+  const specs = getProductSpecSections(product).map((section) => `
+          <section class="mt-8">
+            <h2 class="text-xl font-black text-slate-900">${escapeHtml(section.title)}</h2>
+            <ul class="mt-3 space-y-1 text-sm text-slate-600">${section.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+          </section>`).join('');
   return `
       <main class="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14">
         <nav class="mb-6 text-sm text-slate-500"><a href="/">홈</a><span class="mx-2">/</span><a href="/products">상품목록</a><span class="mx-2">/</span><span>${escapeHtml(product.name)}</span></nav>
@@ -412,11 +426,13 @@ function productBody(product, priceDisplayMode) {
             </div>
           </div>
         </article>
+        ${detailText ? `<section class="mt-8"><h2 class="text-xl font-black text-slate-900">상세 설명</h2><p class="mt-3 text-sm leading-7 text-slate-600">${escapeHtml(detailText)}</p></section>` : ''}
+        ${specs}
       </main>
     `;
 }
 
-function postBody(post) {
+function postBody(post, productNames = new Map()) {
   const meta = BOARD_META[post.board_type] || BOARD_META.notice;
   const blocks = parsePostBlocks(post.content);
   const body = blocks.map((block, index) =>
@@ -424,6 +440,19 @@ function postBody(post) {
       ? `<figure class="overflow-hidden border border-slate-200 bg-slate-50"><img src="${escapeHtml(block.value)}" alt="${escapeHtml(`${post.title} 이미지 ${index + 1}`)}" class="h-auto w-full object-contain" /></figure>`
       : `<p class="text-base leading-8 text-slate-700">${escapeHtml(block.value)}</p>`
   ).join('');
+
+  // 새 방식 설치후기는 사진과 상품 태그가 images 에 따로 저장된다.
+  const photos = (Array.isArray(post.images) ? post.images : [])
+    .filter((photo) => photo && photo.image_url)
+    .map((photo, index) => {
+      const tagged = (Array.isArray(photo.hotspots) ? photo.hotspots : [])
+        .map((spot) => spot && spot.product_id)
+        .filter((id, position, ids) => productNames.has(id) && ids.indexOf(id) === position)
+        .map((id) => `<li><a href="/products/${escapeHtml(id)}">${escapeHtml(productNames.get(id))}</a></li>`)
+        .join('');
+      return `<figure class="overflow-hidden border border-slate-200 bg-slate-50"><img src="${escapeHtml(absUrl(photo.image_url))}" alt="${escapeHtml(photo.caption || `${post.title} 사진 ${index + 1}`)}" class="h-auto w-full object-contain" />${photo.caption ? `<figcaption class="p-3 text-sm text-slate-600">${escapeHtml(photo.caption)}</figcaption>` : ''}</figure>${tagged ? `<ul class="space-y-1 text-sm text-slate-600">${tagged}</ul>` : ''}`;
+    })
+    .join('');
 
   return `
       <main class="mx-auto max-w-4xl px-4 py-10 md:px-6 md:py-14">
@@ -435,7 +464,7 @@ function postBody(post) {
             <p class="mt-4 text-sm text-slate-500">${escapeHtml(displayDate(post.created_at) || '')}</p>
           </header>
           <div class="mt-8 overflow-hidden border border-slate-100 bg-slate-50"><img src="${escapeHtml(absUrl(post.image_url || post.mobile_image_url))}" alt="${escapeHtml(post.title)}" class="h-auto w-full object-contain" /></div>
-          <div class="mt-8 space-y-6">${body || '<p class="text-base leading-8 text-slate-700">등록된 상세 내용이 없습니다.</p>'}</div>
+          <div class="mt-8 space-y-6">${body + photos || '<p class="text-base leading-8 text-slate-700">등록된 상세 내용이 없습니다.</p>'}</div>
         </article>
       </main>
     `;
@@ -458,7 +487,7 @@ async function fetchRows(resourcePath) {
 }
 
 async function fetchProducts() {
-  const rows = await fetchRows('products?select=id,name,category,price,description,short_description,image_url,created_at,product_type,stock&order=created_at.desc');
+  const rows = await fetchRows('products?select=id,name,category,price,description,short_description,image_url,created_at,product_type,stock,basic_components,product_options&order=created_at.desc');
   return rows.filter(isBasicProduct);
 }
 
@@ -472,7 +501,7 @@ async function fetchCategories() {
 }
 
 async function fetchPosts() {
-  return fetchRows('mice_tab_posts?select=id,board_type,title,summary,content,image_url,mobile_image_url,created_at,updated_at,is_active&is_active=eq.true&order=display_order.asc&order=created_at.desc');
+  return fetchRows('mice_tab_posts?select=id,board_type,title,summary,content,image_url,mobile_image_url,created_at,updated_at,is_active,images&is_active=eq.true&order=display_order.asc&order=created_at.desc');
 }
 
 async function fetchPriceDisplayMode() {
@@ -522,6 +551,15 @@ function writeRoute(route, html) {
   fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf8');
 }
 
+function writeAppShell() {
+  const html = baseHtml
+    .replace(/\s*<link rel="canonical" href="[^"]*" \/>/, '')
+    .replace(/\s*<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/, '')
+    .replace(STRUCTURED_DATA_MARKER, '')
+    .replace(ROOT_MARKER, '');
+  fs.writeFileSync(path.join(distDir, 'app-shell.html'), html, 'utf8');
+}
+
 function writeSitemap(pages) {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages
     .filter((page) => page.includeInSitemap !== false)
@@ -556,7 +594,7 @@ ${pubDate}    </item>`;
   <channel>
     <title>${escapeXml(SITE_NAME)} | 기업 맞춤 종합 렌탈</title>
     <link>${escapeXml(SITE_URL)}/</link>
-    <description>기업 행사, 관공서 비품은 렌탈어때! 사무기기부터 대형 MICE 장비까지 맞춤 견적과 대량 납품을 지원하는 종합 렌탈 파트너입니다.</description>
+    <description>노트북·복합기·사무용가구·안마의자까지 소량부터 100대 이상 대량 납품 가능! 임시사무실 패키지 및 장애인기업·MICE 우수기업 인증 렌탈어때에서 맞춤 견적을 받아보세요.</description>
     <language>ko</language>
 ${rssItems}
   </channel>
@@ -726,7 +764,8 @@ function buildProductPages(products, priceDisplayMode) {
   });
 }
 
-function buildPostPages(posts) {
+function buildPostPages(posts, products) {
+  const productNames = new Map(products.map((product) => [product.id, product.name]));
   return posts.map((post) => {
     const meta = BOARD_META[post.board_type] || BOARD_META.notice;
     const route = `${meta.route}/${post.id}`;
@@ -740,7 +779,7 @@ function buildPostPages(posts) {
       image,
       imageAlt: post.title,
       ogType: 'article',
-      bodyHtml: postBody(post),
+      bodyHtml: postBody(post, productNames),
       structuredData: [
         breadcrumbSchema([
           { name: '홈', url: canonical('/') },
@@ -799,13 +838,14 @@ async function main() {
     ...buildStaticPages(products, postsByBoard, priceDisplayMode, categories),
     ...buildCategoryPages(categories, products, priceDisplayMode),
     ...buildProductPages(products, priceDisplayMode),
-    ...buildPostPages(posts),
+    ...buildPostPages(posts, products),
   ];
 
   for (const page of pages) {
     writeRoute(page.route, buildHtml(page));
   }
 
+  writeAppShell();
   writeSitemap(pages);
   writeRss(pages);
   console.log(`Generated prerendered HTML for ${pages.length} routes, a dynamic sitemap, and RSS feed.`);

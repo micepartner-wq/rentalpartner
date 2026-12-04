@@ -16,6 +16,7 @@
     ],
     "hosting": {
         "public": "dist",
+        "predeploy": ["node scripts/seo-check.cjs"],
         "trailingSlash": false,
         "ignore": [
             "firebase.json",
@@ -338,7 +339,7 @@
             },
             {
                 "source": "**",
-                "destination": "/index.html"
+                "destination": "/app-shell.html"
             }
         ]
     }

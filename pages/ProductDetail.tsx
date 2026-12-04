@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react";
+import { PageSeo } from '../components/seo/PageSeo';
+import { buildProductSummary } from "../src/utils/productSeo";
 import { useParams, useNavigate } from "react-router-dom";
 import { Container } from "../components/ui/Container";
 import { ProductDetailHero } from "../components/products/ProductDetailHero";
@@ -37,14 +39,11 @@ import { getAllNavMenuItems, NavMenuItem } from "../src/api/cmsApi";
 import { usePriceDisplay } from "../src/context/PriceDisplayContext";
 import { addQuoteCartItem } from "../src/utils/quoteCart";
 import type { ProductPriceDisplayMode } from "../src/api/siteSettingsApi";
-import { Helmet } from "react-helmet-async";
 import {
   buildBreadcrumbJsonLd,
   buildProductJsonLd,
-  buildSeoDescription,
   SITE_URL,
   toAbsoluteUrl,
-  toJsonLd,
 } from "../src/utils/seo";
 import { getPublicPriceClassName, getPublicPriceText, INQUIRY_PRICE_TEXT_CLASS, isVisiblePriceMode } from "../src/utils/priceDisplay";
 import {
@@ -1185,17 +1184,12 @@ export const ProductDetailPage: React.FC = () => {
 
   const canonicalUrl = `${SITE_URL}/products/${product.id || id || ""}`;
   const seoTitle = `${product.name} | 렌탈어때`;
-  const seoDescription = buildSeoDescription(product.short_description, product.description) || `${product.name} 렌탈 서비스입니다. 렌탈어때에서 합리적인 조건으로 상담받아보세요.`;
+  const seoDescription = buildProductSummary(product);
   const seoImage = toAbsoluteUrl(product.image_url);
 
   return (
     <>
-      <Helmet>
-        <title>{seoTitle}</title>
-        <meta name="description" content={seoDescription} />
-        <link rel="canonical" href={canonicalUrl} />
-        <script type="application/ld+json">{toJsonLd({ "@context": "https://schema.org", "@graph": [buildBreadcrumbJsonLd([{ name: "홈", item: `${SITE_URL}/` }, { name: "렌탈 상품 목록", item: `${SITE_URL}/products` }, { name: product.name, item: canonicalUrl }]), ...(!priceDisplayLoading && isVisiblePriceMode(priceDisplayMode) && typeof product.price === "number" && product.price > 0 ? [buildProductJsonLd({ name: product.name, description: seoDescription, url: canonicalUrl, image: seoImage, category: product.category, sku: product.id, price: product.price, stock: product.stock })] : [])] })}</script>
-      </Helmet>
+      <PageSeo title={seoTitle} description={seoDescription} url={canonicalUrl} image={seoImage} type="product" jsonLd={{ "@context": "https://schema.org", "@graph": [buildBreadcrumbJsonLd([{ name: "홈", item: `${SITE_URL}/` }, { name: "렌탈 상품 목록", item: `${SITE_URL}/products` }, { name: product.name, item: canonicalUrl }]), ...(!priceDisplayLoading && isVisiblePriceMode(priceDisplayMode) && typeof product.price === "number" && product.price > 0 ? [buildProductJsonLd({ name: product.name, description: seoDescription, url: canonicalUrl, image: seoImage, category: product.category, sku: product.id, price: product.price, stock: product.stock })] : [])] }} />
       <div className={isPackageProduct ? "package-detail-page min-h-screen pt-8 pb-36 lg:pb-14" : "min-h-screen bg-gray-50 pt-8 pb-36 lg:pb-14"}>
         <Container>
           <nav className="mb-6">

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { PageSeo } from '../components/seo/PageSeo';
 import { Hero } from '../components/Hero';
 import { B2BCurationWizard } from '../components/B2BCurationWizard';
-import { Helmet } from 'react-helmet-async';
 import { QuickMenu } from '../components/QuickMenu';
 import { PromoSection } from '../components/PromoSection';
 import { ProductSection } from '../components/ProductSection';
@@ -87,11 +87,11 @@ export const MainPage: React.FC = () => {
 
     return (
         <main>
-            <Helmet>
-                <title>렌탈어때 | 기업 맞춤 종합 렌탈</title>
-                <meta name="description" content="기업 행사, 관공서 비품은 렌탈어때! 사무기기부터 대형 MICE 장비까지 맞춤 견적과 대량 납품을 지원하는 종합 렌탈 파트너입니다." />
-                <link rel="canonical" href="https://rentalpartner.kr/" />
-            </Helmet>
+            <PageSeo
+                title="렌탈어때 | 기업 맞춤 종합 렌탈"
+                description="노트북·복합기·사무용가구·안마의자까지 소량부터 100대 이상 대량 납품 가능! 임시사무실 패키지 및 장애인기업·MICE 우수기업 인증 렌탈어때에서 맞춤 견적을 받아보세요."
+                url="https://rentalpartner.kr/"
+            />
             <h1 className="sr-only">렌탈어때 - B2B B2G 기업 맞춤 종합 렌탈. 사무기기, 복합기, 행사 장비, 관공서 컨퍼런스 비품 렌탈 전문</h1>
             <PopupManager />
             <div className="xl:h-[calc(100svh-82px)] xl:min-h-[760px] xl:flex xl:flex-col">

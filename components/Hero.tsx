@@ -275,11 +275,11 @@ export const Hero: React.FC = () => {
                     <span className="h-px w-8 bg-sky-200/80" />{slide.brand_text?.trim() || 'RENTAL EOTTAE'}
                   </div>
                   {/* Main Title */}
-                  <h1 className={`max-w-[650px] text-[40px] sm:text-[48px] md:text-[62px] xl:text-[72px] font-semibold leading-[1.14] tracking-[-0.055em] text-white mb-5 md:mb-7 break-keep transition-all duration-700 delay-100 motion-reduce:transition-none transform
+                  <h2 className={`max-w-[650px] text-[40px] sm:text-[48px] md:text-[62px] xl:text-[72px] font-semibold leading-[1.14] tracking-[-0.055em] text-white mb-5 md:mb-7 break-keep transition-all duration-700 delay-100 motion-reduce:transition-none transform
                     ${index === currentSlide ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}
                   `}>
                     {slide.title}
-                  </h1>
+                  </h2>
 
                   {/* Subtitle */}
                   <p className={`max-w-[580px] text-[16px] md:text-[20px] font-normal text-white/85 leading-[1.65] break-keep transition-all duration-700 delay-200 motion-reduce:transition-none transform

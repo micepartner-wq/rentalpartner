@@ -1,11 +1,5 @@
 User-agent: *
 Allow: /
-Allow: /products/package
-Allow: /products/office
-Allow: /products/it
-Allow: /products/appliance-furniture
-Allow: /products/tv
-Allow: /products/lighting
 Disallow: /admin/
 Disallow: /mypage/
 Disallow: /quote-cart

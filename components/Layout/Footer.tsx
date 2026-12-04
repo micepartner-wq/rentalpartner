@@ -68,7 +68,7 @@ export function Footer() {
                                 통신판매업 신고 : 2025-대전대덕-0526 &nbsp; <span className="underline cursor-pointer hover:text-gray-800 transition-colors">[사업자정보확인]</span>
                             </p>
                             <p>
-                                전화 : 010-4074-6967 <span className="mx-2 text-gray-300">|</span> 주소 : 대전광역시 대덕구 대화로106번길 66 펜타플렉스 705호 34365
+                                전화 : 010-4074-6967 <span className="mx-2 text-gray-300">|</span> 주소 : 대전광역시 중구 중촌동 429-25 34802
                             </p>
                             <p>
                                 개인정보보호책임자 : 이기섭(micepartner@micepartner.co.kr)

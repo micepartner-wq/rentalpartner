@@ -1,5 +1,5 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
+import { PageSeo } from '../components/seo/PageSeo';
 import { Container } from '../components/ui/Container';
 
 const policySections: Array<{ title: string; items: string[] }> = [
@@ -114,14 +114,11 @@ const policySections: Array<{ title: string; items: string[] }> = [
 export const PrivacyPolicy: React.FC = () => {
   return (
     <div className="min-h-screen bg-white pb-20">
-      <Helmet>
-        <title>개인정보처리방침 | 렌탈어때</title>
-        <meta
-          name="description"
-          content="렌탈어때 서비스의 개인정보처리방침입니다. 수집 항목, 이용 목적, 보유 기간, 이용자 권리 및 보호조치를 안내합니다."
-        />
-        <link rel="canonical" href="https://rentalpartner.kr/privacy" />
-      </Helmet>
+      <PageSeo
+        title="개인정보처리방침 | 렌탈어때"
+        description="렌탈어때 서비스의 개인정보처리방침입니다. 수집 항목, 이용 목적, 보유 기간, 이용자 권리 및 보호조치를 안내합니다."
+        url="https://rentalpartner.kr/privacy"
+      />
 
       <Container className="max-w-4xl py-20">
         <h1 className="mb-10 border-b pb-4 text-3xl font-semibold text-gray-900">개인정보처리방침</h1>

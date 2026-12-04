@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { PageSeo } from '../components/seo/PageSeo';
 import { useProductsPageData } from "../src/hooks/useProductsPageData";
-import { Helmet } from "react-helmet-async";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { Container } from "../components/ui/Container";
@@ -24,7 +24,7 @@ import {
 import { ProductCard } from "../components/products/ProductCard";
 import { CategoryTiles } from "../components/products/CategoryTiles";
 import { ProductsQuoteBanner, ProductsTrustBar, ProductsTrustRail } from "../components/products/ProductsTrust";
-import { buildBreadcrumbJsonLd, toJsonLd } from "../src/utils/seo";
+import { buildBreadcrumbJsonLd } from "../src/utils/seo";
 import { matchesProductSearch } from "../src/utils/productSearch";
 
 const ALL_LABEL = "전체";
@@ -470,15 +470,15 @@ export const ProductListPage: React.FC = () => {
 
   return (
     <div className="bg-white pb-20">
-      <Helmet>
-        <title>{`${pageTitle} | 렌탈어때`}</title>
-        <meta
-          name="description"
-          content={`${pageTitle} 카테고리의 렌탈 상품을 확인해보세요. 렌탈어때에서 카테고리별 상품과 견적 상담을 빠르게 비교할 수 있습니다.`}
+      {/* 분류를 불러오기 전에는 제목·canonical 이 '모든 상품'으로 잡히므로 미리 넣은 태그를 그대로 둔다. */}
+      {!loading && (
+        <PageSeo
+          title={`${pageTitle} | 렌탈어때`}
+          description={`${pageTitle} 카테고리의 렌탈 상품을 확인해보세요. 렌탈어때에서 카테고리별 상품과 견적 상담을 빠르게 비교할 수 있습니다.`}
+          url={`${SITE_URL}${canonicalPath}`}
+          jsonLd={jsonLdData}
         />
-        <link rel="canonical" href={`${SITE_URL}${canonicalPath}`} />
-        <script type="application/ld+json">{toJsonLd(jsonLdData)}</script>
-      </Helmet>
+      )}
 
       <div className="relative">
         <ProductsTrustRail />

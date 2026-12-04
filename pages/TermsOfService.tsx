@@ -1,5 +1,5 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
+import { PageSeo } from '../components/seo/PageSeo';
 import { Container } from '../components/ui/Container';
 
 const termsSections: Array<{ title: string; items: string[] }> = [
@@ -116,14 +116,11 @@ const termsSections: Array<{ title: string; items: string[] }> = [
 export const TermsOfService: React.FC = () => {
   return (
     <div className="min-h-screen bg-white pb-20">
-      <Helmet>
-        <title>서비스 이용약관 | 렌탈어때</title>
-        <meta
-          name="description"
-          content="렌탈어때 서비스 이용약관입니다. 회원가입, 견적 요청 접수, 계약/정산, 취소/환불, 권리·의무 및 책임사항을 안내합니다."
-        />
-        <link rel="canonical" href="https://rentalpartner.kr/terms" />
-      </Helmet>
+      <PageSeo
+        title="서비스 이용약관 | 렌탈어때"
+        description="렌탈어때 서비스 이용약관입니다. 회원가입, 견적 요청 접수, 계약/정산, 취소/환불, 권리·의무 및 책임사항을 안내합니다."
+        url="https://rentalpartner.kr/terms"
+      />
 
       <Container className="max-w-4xl py-20">
         <h1 className="mb-10 border-b pb-4 text-3xl font-semibold text-gray-900">서비스 이용약관</h1>

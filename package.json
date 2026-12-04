@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/generate-route-html.cjs",
+    "build": "vite build && node scripts/generate-route-html.cjs && node scripts/seo-check.cjs",
     "build:functions": "npm --prefix functions run build",
     "check:release": "npm run build && npm run build:functions",
     "preview": "vite preview",

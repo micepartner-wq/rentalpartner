@@ -261,7 +261,7 @@ export const QuoteRequestPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-slate-50 py-10">
         <Helmet>
-          <title>견적 요청 완료 | 렌탈파트너</title>
+          <title>견적 요청 완료 | 렌탈어때</title>
           <meta name="robots" content="noindex, nofollow" />
         </Helmet>
         <Container>
@@ -294,7 +294,7 @@ export const QuoteRequestPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50 pt-10 pb-28 md:pb-10">
       <Helmet>
-        <title>견적 요청 정보 입력 | 렌탈파트너</title>
+        <title>견적 요청 정보 입력 | 렌탈어때</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <Container>
@@ -441,7 +441,7 @@ export const QuoteRequestPage: React.FC = () => {
                   </div>
                   <label className="block">
                     <span className="text-sm font-medium text-slate-700">설치 장소 <span className="text-red-500">*</span></span>
-                    <input value={installationPlace} onChange={(e) => setInstallationPlace(e.target.value)} placeholder="예: 대전 대덕구 대화로106번길 66, 펜타플렉스 705호" className={`mt-2 w-full rounded-lg border px-3 py-2 text-sm ${getErrorClass(installationPlace)}`} />
+                    <input value={installationPlace} onChange={(e) => setInstallationPlace(e.target.value)} placeholder="예: 대전 중구 중촌동 429-25" className={`mt-2 w-full rounded-lg border px-3 py-2 text-sm ${getErrorClass(installationPlace)}`} />
                     {hasAttemptedSubmit && !installationPlace.trim() && <p className="mt-1 text-xs text-red-500">설치 장소를 입력해주세요.</p>}
                   </label>
                   <div className="grid gap-4 sm:grid-cols-2">

@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useMemo, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { PageSeo } from '../components/seo/PageSeo';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft, PencilLine, Trash2 } from 'lucide-react';
 import { Container } from '../components/ui/Container';
@@ -14,7 +14,6 @@ import {
   buildSeoDescription,
   SITE_URL,
   toAbsoluteUrl,
-  toJsonLd,
 } from '../src/utils/seo';
 
 interface BoardPostDetailPageProps {
@@ -108,7 +107,7 @@ export const BoardPostDetailPage: React.FC<BoardPostDetailPageProps> = ({ boardT
   const seoImage = toAbsoluteUrl(post?.image_url || post?.mobile_image_url);
 
   const articleStructuredData = post
-    ? toJsonLd({
+    ? {
         '@context': 'https://schema.org',
         '@graph': [
           buildBreadcrumbJsonLd([
@@ -126,8 +125,8 @@ export const BoardPostDetailPage: React.FC<BoardPostDetailPageProps> = ({ boardT
             articleSection: meta.title,
           }),
         ],
-      })
-    : '';
+      }
+    : undefined;
 
   const handleDelete = async () => {
     if (!post?.id || deleting) return;
@@ -173,22 +172,17 @@ export const BoardPostDetailPage: React.FC<BoardPostDetailPageProps> = ({ boardT
 
   return (
     <>
-      <Helmet>
-        <title>{pageTitle}</title>
-        <meta name="description" content={seoDescription} />
-        <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:type" content={post ? 'article' : 'website'} />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:title" content={pageTitle} />
-        <meta property="og:description" content={seoDescription} />
-        <meta property="og:image" content={seoImage} />
-        <meta property="og:image:alt" content={post?.title || meta.title} />
-        <meta name="twitter:title" content={pageTitle} />
-        <meta name="twitter:description" content={seoDescription} />
-        <meta name="twitter:image" content={seoImage} />
-        {!loading && !post && <meta name="robots" content="noindex, nofollow" />}
-        {post && <script type="application/ld+json">{articleStructuredData}</script>}
-      </Helmet>
+      {!loading && (
+        <PageSeo
+          title={pageTitle}
+          description={seoDescription}
+          url={canonicalUrl}
+          image={seoImage}
+          type={post ? 'article' : 'website'}
+          jsonLd={articleStructuredData}
+          noindex={!post}
+        />
+      )}
 
       <div className="min-h-screen bg-white pb-20">
         <Container>

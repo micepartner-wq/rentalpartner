@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState, useRef } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { PageSeo } from '../components/seo/PageSeo';
 import { Container } from '../components/ui/Container';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -26,21 +26,21 @@ const BOARD_META: Record<BoardPostType, BoardMeta> = {
     description: '렌탈어때 서비스 최신 공지사항을 확인하실 수 있습니다.',
     placeholder: '공지 제목 또는 내용을 입력해주세요.',
     metaTitle: '공지사항 - 렌탈어때',
-    metaDescription: '렌탈어때 공지사항 페이지입니다.',
+    metaDescription: '렌탈어때 서비스 이용 안내와 운영 소식 등 최신 공지사항을 확인하세요.',
   },
   event: {
     title: '이벤트',
     description: '진행 중인 이벤트와 프로모션 소식을 확인하실 수 있습니다.',
     placeholder: '이벤트 제목 또는 내용을 입력해주세요.',
     metaTitle: '이벤트 - 렌탈어때',
-    metaDescription: '렌탈어때 이벤트 페이지입니다.',
+    metaDescription: '렌탈어때에서 진행 중인 렌탈 이벤트와 프로모션 소식을 확인하세요.',
   },
   review: {
     title: '설치후기',
     description: '현장 설치 사례와 운영 후기를 통해 서비스 품질을 확인해보세요.',
     placeholder: '후기 제목 또는 내용을 입력해주세요.',
     metaTitle: '설치후기 - 렌탈어때',
-    metaDescription: '렌탈어때 설치후기 페이지입니다.',
+    metaDescription: '사무실·행사장·교육장 등 렌탈어때의 실제 설치 현장 사례와 후기를 확인하세요.',
   },
 };
 
@@ -196,18 +196,18 @@ export const BoardPage: React.FC<BoardPageProps> = ({ boardType }) => {
 
   return (
     <>
-      <Helmet>
-        <title>{meta.metaTitle}</title>
-        <meta name="description" content={meta.metaDescription} />
-        <link rel="canonical" href={`https://rentalpartner.kr${BOARD_PATH[boardType]}`} />
-      </Helmet>
+      <PageSeo
+        title={meta.metaTitle}
+        description={meta.metaDescription}
+        url={`https://rentalpartner.kr${BOARD_PATH[boardType]}`}
+      />
 
       <div className="bg-white min-h-screen pb-20">
         <Container>
           <div className="py-12 md:py-16 text-left">
             <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div>
-                <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-3 tracking-tight">{meta.title}</h2>
+                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-3 tracking-tight">{meta.title}</h1>
                 <p className="text-slate-500 text-[16px] font-medium whitespace-pre-line leading-relaxed break-keep">
                   {meta.description}
                 </p>
